@@ -15,14 +15,14 @@ savePrefix: ""
 # .forgejo/workflows/dependency-bumps.yml opens a weekly PR bumping these to their newest
 # minor and patch versions, except the ones `updateConfig` below holds back.
 catalog:
-  "@commitlint/cli": 21.2.4
-  "@commitlint/config-conventional": 21.2.4
-  "@effect/platform-node": 4.1.1
+  "@commitlint/cli": 21.3.0
+  "@commitlint/config-conventional": 21.3.0
+  "@effect/platform-node": 4.1.7
   "@effect/tsgo": 0.51.1
-  "@effect/vitest": 4.1.1
-  "@types/node": 24.19.2
-  effect: 4.1.1
-  fallow: 3.38.1
+  "@effect/vitest": 4.1.7
+  "@types/node": 24.19.4
+  effect: 4.1.7
+  fallow: 3.51.0
   sherif: 1.13.0
   taze: 21.3.0
   typescript: 7.0.2
