@@ -11,18 +11,17 @@ Crux is a format that records what a codebase promises. A machine can find each 
 
 ## Setup
 
-The toolchain comes from the [baseline](https://github.com/ferntheplant/baseline) template: Vite+ for Node, pnpm, and the JavaScript tooling, and mise for gitleaks, typos, and agent-browser. [`BASELINE.md`](./BASELINE.md) covers the one-time machine setup, the lint presets, dependency versions, and the GitHub repository settings. [`.baseline.jsonc`](./.baseline.jsonc) records the baseline commit this repo last took; `/rebaseline` takes baseline's later changes.
+The toolchain comes from the [baseline](https://github.com/ferntheplant/baseline) template. mise installs every tool, the git hooks, and the TypeScript dependencies. [`BASELINE.md`](./BASELINE.md) covers machine setup, lint presets, dependency versions, and Forgejo repository settings. [`.baseline.jsonc`](./.baseline.jsonc) records the baseline commit this repo last took; `/rebaseline` takes baseline's later changes.
 
 ```bash
-vp env on          # once per machine, if you ever ran `vp env off`
-mise trust && mise install
-vp install
+mise trust
+mise install
 ```
 
 ## Daily commands
 
 ```bash
-vp run ready       # the gate: typos, vp check, sherif, tests, builds, fallow
-vp run ready:agent # the same gate for agents: `ready: ok`, or only the failing steps' output
-vp check --fix     # format + autofix lint
+mise run ci           # the gate: hk check, lint, tests, fallow
+mise run verify:agent # format and run the gate with condensed output for agents
+hk fix                # format changed files and apply linter fixes
 ```

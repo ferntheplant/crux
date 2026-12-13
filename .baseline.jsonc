@@ -4,17 +4,28 @@
 {
   "repo": "https://github.com/ferntheplant/baseline",
   "ref": "main",
-  "base": "c90a7ac8c00c19c7d86c610523abc5d05d44e01f",
+  "base": "971271ad6fc382aaae4cc4eed10e44ad8571f4fa",
   // Paths this repo owns outright, so baseline's changes to them are never taken. Add a path once
-  // the repo replaces or deletes it. pnpm-lock.yaml is regenerated after each merge instead.
+  // the repo replaces or deletes it. TODO.md and `.mise/tasks/init` are baseline's own.
   // README.md is crux's own and points at BASELINE.md for setup; CONTEXT.md holds crux's
-  // vocabulary, not the template's tooling words. apps/example is still baseline's untouched
-  // example, so its changes are taken.
-  "exclude": ["README.md", "ABSTRACT.md", "CONTEXT.md", "pnpm-lock.yaml"],
+  // vocabulary, not the template's tooling words. Lockfiles are regenerated after each merge.
+  // packages/example is still baseline's example with only the `@crux/` scope rename.
+  "exclude": [
+    "README.md",
+    "ABSTRACT.md",
+    "CONTEXT.md",
+    "TODO.md",
+    ".mise/tasks/init",
+    "pnpm-lock.yaml",
+    "mise.lock",
+    ".mise/locks",
+  ],
   // Local edits:
   // - AGENTS.md: the heading is `# crux`; _Where things live_ adds rows for `spec/`, `runbooks/`,
   //   and the reasoning-beside-the-rule prose, plus four crux paragraphs (reasoning stays beside
   //   its rule, the catalog format, links as citations, ASD-STE100); _Definition of done_ links
   //   `CONTEXT.md`. Keep all of these and take baseline's changes around them.
-  // - package.json: the root package is `@crux/root`, not `@baseline/root`.
+  // - package.json, packages/example/package.json, packages/example/src/greeter.ts,
+  //   tools/verify-agent/package.json, tools/workspace-conventions/package.json:
+  //   the npm scope is `@crux/`, not `@baseline/`.
 }
