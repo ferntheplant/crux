@@ -6,28 +6,28 @@ How belay measures a change against the catalog. Belay takes an amendment, asks 
 
 Crux asks four questions about each claim. They are different questions on purpose.
 
-| Question | Answered by | Cost | Made void by | Default |
+| Question | Answered by | Cost | When to ask | Default |
 | --- | --- | --- | --- | --- |
-| **existence** | a form check | free | nothing — crux calculates it on each run | calculated each time |
-| **verdict** | an adapter or judge | free, or expensive | computational: each canvass. Inferential: a diff that the judge selects | **asked**; triaged if inferential |
-| **standing** | an auditor | always expensive | a change to the instrument or to the claim text | **kept**; audited after a change |
-| **coverage** | an auditor | always expensive | a change to one of the instruments of the claim, or to its claim text | **kept**; audited after a change |
+| **existence** | a form check | free | each run | calculated each time |
+| **verdict** | an adapter or judge | free, or expensive | each review, subject to triage for inferential witnesses | **asked** |
+| **standing** | an auditor | always expensive | instrument or claim text change | audited in scope |
+| **coverage** | an auditor | always expensive | claim text or witness set change | audited in scope |
 
-A computational verdict is cheap, so each canvass asks it. An inferential verdict is expensive, so a judge does a triage of the diff first. A standing and a coverage stay the same until a change, because only an intelligence can set them.
+A [full review](#full-review) asks all four questions for each claim. A review by scope uses the [scope](checks.md#scope) for the audit and triage for inferential verdicts.
 
 ## Canvass
 
-To canvass is to ask each witness for a verdict. The tool adapters answer the computational witnesses, and the judge answers the remaining witnesses.
+The tool adapters answer the computational witnesses. The judge uses triage to select inferential witnesses for a verdict when the review can rely on the base revision.
 
 > [!CLAIMS]
 >
 > ### Complete
 >
-> A canvass asks each witness in the index. It never samples.
+> A canvass accounts for each witness in the index. It reports a verdict for each witness that it asks. It reports _unaffected_ for each witness that triage excludes.
 >
 > ### Silence is a result
 >
-> A witness that nobody answered is silent. A canvass reports it and does not fail.
+> A witness is silent if the canvass asks it and no source gives a result. The canvass reports the witness as silent.
 
 A canvass asks, and it does not execute. Belay runs the sources that `.belay/witnesses.toml` names, and the adapters read their reports.
 
@@ -50,7 +50,7 @@ An adapter changes the report of one tool into verdicts for the witnesses that c
 >
 > #### The judge gets the rest
 >
-> Each witness that no tool adapter reports on goes to the judge.
+> The judge answers each witness that the canvass asks and that has no tool source. An adapter identifies the witnesses that its source is responsible for even if the report is missing.
 >
 > #### Type join
 >
@@ -66,7 +66,7 @@ An adapter changes the report of one tool into verdicts for the witnesses that c
 >
 > #### Ran, or silent
 >
-> An adapter reports if the instrument ran, not only what it said. A rule id that the tool does not recognise is silent.
+> An adapter reports whether the instrument ran and what it reported. A computational witness is silent if its source gives no result for it. The readout keeps that verdict if a judge also assesses the witness.
 >
 > #### Over-attribution
 >
@@ -76,7 +76,7 @@ An adapter changes the report of one tool into verdicts for the witnesses that c
 
 **The type join over-attributes.** A type error occurs where the subject breaks the type, not in the extent of the type. Thus no error joins to one witness. A failed type check stops the work in any case.
 
-**A lint rule that reports nothing affirms, and a test that does not run is silent.** This is the only rule that is different for one rung, and it assumes that the linter ran the rule. That is why the adapter must report if the instrument ran.
+**A lint rule can affirm when the linter confirms that it ran the rule and found no violation.** If a tool stops before it reports a result for a witness, that witness stays silent. The readout shows any assessment from a judge separately.
 
 > **Over-attribution is permitted. Under-attribution is not.** A false red costs a builder some minutes. A false green is the failure that crux exists to prevent.
 
@@ -84,22 +84,19 @@ An adapter changes the report of one tool into verdicts for the witnesses that c
 
 | Verdict | Colour | Meaning |
 | --- | --- | --- |
-| **affirms** | green | Somebody asked the witness, and the subject satisfies the claim. |
-| **affirms (unaffected)** | green | A judge read the diff and found that it cannot change this verdict. |
-| **silent** | yellow | Nobody answered. No tool ran the witness, or no judge did a triage. |
-| **denies** | red | Somebody asked the witness, and the subject does not satisfy it. |
+| **affirms** | green | The result agrees with the claim for the revision under review. |
+| **silent** | yellow | The canvass asked the witness and received no result. |
+| **denies** | red | The witness finds a failure of the claim in the revision under review. |
 
-> **By induction, each verdict on the main branch is _affirms_. Thus a judge reads only the diff.**
+**Triage is one pass.** The judge reads the diff and the _Valid when_ line of each inferential witness. It asks each witness that the diff can affect. This includes witnesses whose instrument or claim text changes. It marks a witness as _unaffected_ only if it can rule out an effect. The label describes the scope of this review.
 
-The condition of the catalog was true at the merge ([Condition](catalog.md#condition)). Thus the question for the judge is: can **this diff** change the verdict? For a small diff, this is cheap. A good code reviewer already works this way. Crux stores no verdicts.
-
-**Triage is one pass.** The judge gets the diff and the _Valid when_ line of each inferential witness. It returns the witnesses to ask again. The other witnesses affirm, unaffected. Then the judge answers the witnesses that it returned.
+For a merge review, the base revision is the current tip of the target branch. The revision under review is the [merge candidate](../CONTEXT.md#words). The diff compares these two inputs. The judge reads the candidate to answer the witnesses it selects.
 
 > [!CLAIMS]
 >
-> ### HEAD, not the diff
+> ### Merge candidate review
 >
-> The judge asks if HEAD satisfies the claim. It never asks if the diff is acceptable alone.
+> A merge review calculates scope from the current tip of the target branch and the merge candidate. The review asks witnesses about the merge candidate.
 >
 > ### Triage by the reviewer
 >
@@ -107,11 +104,11 @@ The condition of the catalog was true at the merge ([Condition](catalog.md#condi
 >
 > ### Triage shown
 >
-> The readout shows _affirms (unaffected)_ and _affirms_ on different lines.
+> The readout shows _unaffected_ in the triage field. It marks that witness's verdict field as outside the current review.
 >
 > ### Too large to triage
 >
-> The judge can refuse a diff that is too large for a correct triage. Then each inferential witness is silent.
+> If the judge cannot triage the diff, the canvass asks each inferential witness. It reports any witness that gives no result as silent.
 >
 > ### No triage for tools
 >
@@ -121,23 +118,33 @@ The condition of the catalog was true at the merge ([Condition](catalog.md#condi
 >
 > When a diff changes prose in a catalog file, the judge asks if the change adds a promise or changes what a claim means. If it does, the work goes back to the builder.
 
-**Why HEAD.** The two questions give different answers when small changes add up. Twenty diffs can each be acceptable, and together they can break the claim. A judge that examines each diff alone starts again at zero each time.
+**Why the merge candidate.** A change on the target branch can affect the result even if the proposed branch stays the same. The merge candidate includes both changes.
 
 **Why the reviewer.** _Unaffected_ is how a builder can avoid a witness ([Separation](#separation)).
 
-**Why each result shows.** An operator can then see a wrong _unaffected_ quickly. It needs no confirmation. A confirmation step puts a yellow row on each witness in each pull request.
+**Why each result shows.** The operator can see which witnesses the review left out. If the operator finds a possible effect, the canvass asks that witness for a verdict on the candidate.
 
-**Why refusal is safe.** Silence is yellow, and the ruling sees it. It is also a reason to keep pull requests small.
-
-**Why tools are not triaged.** To ask a computational witness is cheaper than to decide if you must ask it. Only a skipped test is silent.
+**Why tools are not triaged.** To ask a computational witness is cheaper than to decide if you must ask it.
 
 **Why prose is triaged.** Prose never promises ([Prose](catalog.md#prose)), and crux cannot read meaning to check that. Prose is out of the audit scope ([Prose reopens nothing](checks.md#prose-reopens-nothing)), so this question is the only check on it. It costs one question for each diff that touches prose.
 
 > [!NOTE] **Open: how frequently the triage is wrong.** This blocks nothing. A wrong _unaffected_ is quiet, and the readout only makes it visible. Record each one that you find. If it occurs again, add a mechanical minimum under the triage.
 
+### Full review
+
+Start with a full review when you adopt an existing catalog. Ask every witness for a verdict on the revision under review. Audit the standing of every witness and the coverage of every claim. Mark each standing and coverage as _unaudited_ until the auditor examines it.
+
+The team establishes the [catalog condition](catalog.md#condition) with a full review and preserves it at each merge. This process lets the team rely on the base for review by scope. If the team cannot rely on the base, do a full review of the candidate. Crux calculates scope from repository contents on each run.
+
+### Resolve silence
+
+Resolve silent results on the merge candidate. You can rerun the check or obtain equivalent evidence for the part of the claim that it covers. You can also narrow the claim to what the evidence supports. Check the revised candidate after a claim change. Keep the silent verdict visible when the ruling uses other evidence.
+
+If the team merges with an unresolved result, it makes an exception to the [catalog condition](catalog.md#condition). A later stateless review can establish the condition again with a full review. Each new affirmation requires evidence from the revision under review.
+
 ## Audit
 
-To audit is to read the instruments and set their standings, and then set the coverage of their claims. The instruments in the audit scope are the ones to read ([Scope](checks.md#scope)).
+To audit is to read the instruments and set their standings, and then set the coverage of their claims. In a review by scope, Crux identifies which witnesses need a standing audit and which claims need a coverage audit ([Scope](checks.md#scope)).
 
 ### Standing
 
@@ -194,10 +201,9 @@ Coverage has no mechanical form, and it will never have one. Check a claim whose
 ### Reading
 
 - **Coverage makes the reading larger, not the scope.** To set the coverage of a claim again, the auditor reads each of its witnesses, changed or not. It sets standings only on the witnesses in scope.
-- **The invariant holds by induction.** Each merge audits its scope and changes nothing more. Thus each witness on the main branch that no diff touched is presumed sound. Each claim that no diff touched is presumed covered. There is nothing to store and nothing to find.
+- **Review by scope relies on the base.** The readout shows standings and coverage from the current audit. A [full review](#full-review) also audits the unchanged witnesses and claims.
 - **One pass is not always sufficient.** A repair changes an instrument, and that instrument is in scope again. Plan for two rounds.
 - **Do not add a `last audited` record.** A date cannot tell if the instrument changed.
-- **The base case.** In an existing repository, all witnesses start unaudited. The readout shows this in yellow.
 - **The accepted blind spot.** The dependencies of an instrument, for example a shared test helper or a type utility, are outside its extent. A dependency can change its meaning, or do nothing, and the instrument does not change. The auditor names these dependencies when it sets a standing. The reviewer sees a diff to one of them. Crux does not track them. An import graph cannot separate the dependencies of the instrument from the dependencies of the subject, and to audit again after each subject change is what [Subject and instrument](witnesses.md#subject-and-instrument) forbids.
 
 > [!NOTE] **Under watch: a mechanism that nothing observed.** A fix added a per-attempt identifier: a migration, a unique index, and a generated value. No witness named it. A constant string in place of the generated value passed all twenty-three tests. The audit goes from claims to witnesses. Nothing goes in the other direction to ask _what here is load-bearing and not observed_. Seen once, in one amendment with three cases. It is a reviewer runbook step. If it occurs again, make it a step in the model.
@@ -212,18 +218,19 @@ The first real build passed each test and the repository gate. Then an independe
 
 ## Readout
 
-The readout has one block for each claim. The claim and its coverage are first. Then there is one line for each witness.
+The readout has one block for each claim. The claim and its coverage are first. Then there is one line for each witness. A dash marks a field outside the current review.
 
 ```
-catalog/token.md#unguessable                                              covered (proposed)
-  token.test.ts:14                    web crypto bytes     affirms                 sound
-  vite.config.ts:31                   no Math.random       affirms                 sound
+catalog/token.md#unguessable                                                    covered (proposed)
+  Witness                            Observation           Triage       Verdict  Standing
+  token.test.ts:14                    web crypto bytes      —            affirms  sound
+  vite.config.ts:31                   no Math.random        —            affirms  sound
 
-catalog/report.md#reads-at-a-glance                                                  covered
-  witnesses/report-legibility.md:1    the summary view     affirms (unaffected)    sound
+catalog/report.md#reads-at-a-glance                                             —
+  witnesses/report-legibility.md:1   the summary view      unaffected   —        —
 
-catalog/checkout.md#never-charges-an-expired-cart                                    covered
-  src/api/checkout.ts:12              expiry before charge affirms                 unaudited
+catalog/checkout.md#never-charges-an-expired-cart                               unaudited
+  src/api/checkout.ts:12              expiry before charge  —            affirms  unaudited
 ```
 
 The third block is an inline witness. The diff changed the handler, so the judge asked the witness again. The edit also changed the instrument, so the standing waits for the audit.
@@ -235,7 +242,7 @@ The third block is an inline witness. The diff changed the handler, so the judge
 | a witness is **unsound** | standing | the audit | red — stop |
 | the claim is **under-covered** | coverage | the audit | red — stop |
 | the prose triage finds a promise | verdict | the judge | red — stop |
-| each witness is **silent** | verdict | the canvass | yellow — the ruling |
+| a witness is **silent** | verdict | the canvass | yellow — [resolve for the current candidate](#resolve-silence) |
 | a standing is unaudited, or proposed and not confirmed | standing | the audit | yellow — the ruling |
 | coverage is unaudited, or proposed and not confirmed | coverage | the audit | yellow — the ruling |
 
@@ -251,11 +258,11 @@ The third block is an inline witness. The diff changed the handler, so the judge
 >
 > ### In the pull request
 >
-> Belay posts each readout as a pull request comment that names its commit.
+> Belay posts each readout as a pull request comment. The comment identifies the base revision and the repository tree of the merge candidate.
 >
 > ### Void when stale
 >
-> A readout whose commit is not HEAD is void, and belay marks it so.
+> A change to the base revision or the tree of the merge candidate makes the readout void. Belay marks it void. It calculates scope again and reviews the new merge candidate.
 >
 > ### Not committed
 >
@@ -291,9 +298,9 @@ Belay takes an amendment and makes a pull request that is cheap to rule on.
 >
 > Belay stops the loop when the cycle budget is spent, and gives the last readout to the operator.
 >
-> ### Restart loses nothing
+> ### Restart
 >
-> The supervisor calculates each fact again from the branch at HEAD. A restart loses no state.
+> After a restart, the supervisor calculates scope and obtains results for the current base revision and merge candidate.
 
 **Green is a handoff. It does not mean that the work is done.** Before the handoff, the builder breaks each witness that can deny, and makes sure that it denies. A witness that has never denied has not been tested.
 
@@ -301,4 +308,4 @@ Belay takes an amendment and makes a pull request that is cheap to rule on.
 
 If a builder escalates on each claim, it got fog, not an amendment ([Fog](practice.md#fog)).
 
-**What the human decides.** The human makes a specification decision: **were these the correct claims?** The human closes the yellow items: silent verdicts, standings that nobody confirmed, and coverage that nobody confirmed. Only the operator can say that the witnesses reach a claim far enough.
+**What the human decides.** The human decides if the catalog contains the correct claims. The human resolves [silent verdicts](#resolve-silence) and decides if the proposed standings and coverage are sufficient for the merge candidate.

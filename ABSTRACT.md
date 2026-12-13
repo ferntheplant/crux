@@ -22,7 +22,7 @@ The catalog is ordinary Markdown. Claims sit in claims blocks, and the **prose**
 
 A **claim** is a short falsifiable statement: one heading in a `[!CLAIMS]` block and the paragraphs under it. Its slug is the path of its file and the slug of its heading, for example `catalog/sending.md#retry`, and an ordinary Markdown link `[Retry](catalog/sending.md#retry)` cites it. A **witness** is a part of the repository that can show if the codebase satisfies a claim. An `@attests` block identifies a witness. There is no registry and no identity to migrate. Delete the test, and its block goes with it.
 
-Crux asks three questions about each claim. They are different questions on purpose.
+The review asks three questions about each claim. They are different questions on purpose.
 
 | Question | Asks | Answered by |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ Crux asks three questions about each claim. They are different questions on purp
 | **standing** | does this instrument support this claim? | always an intelligence |
 | **coverage** | do the witnesses of the claim **together** uphold it? | always an intelligence |
 
-A tool asks each computational witness again on each canvass. A judge reads the diff and asks again only the inferential witnesses that the diff can affect. A standing and a coverage change only when an instrument or a claim text changes. The subject never makes them void.
+A tool asks each computational witness on each canvass. A judge uses triage to select inferential witnesses when the team can rely on the base revision. Each verdict comes from the revision under review. Crux calculates audit scope from repository contents ([Scope](spec/checks.md#scope)).
 
-To **canvass** is to ask each witness for a verdict. To **audit** is to read the instruments and set the standings and the coverage. The two acts make one **readout**, and a human makes the **ruling** at the merge. Somebody who did not build applies the gate.
+To **canvass** is to account for each witness in the review. To **audit** is to read the instruments and set the standings and the coverage. The two acts make one **readout**, and a human makes the **ruling** at the merge. Somebody who did not build applies the gate.
 
 Work that changes what the catalog promises is an **amendment**. Material that you want but cannot yet write as a claim is **fog**. You clear fog. You do not collect it.
 
@@ -47,6 +47,8 @@ The refusals are load-bearing. Each one keeps a cost out of the core.
 - **It examines the repository only.** If a checkout cannot show a claim, it is not a claim.
 
 ## Status
+
+The current goal is to use core Crux to record and check requirements in existing repositories. The core finds claims and witnesses, reports form errors, and shows which changes need an audit.
 
 The vocabulary and the mechanism are stable. No code implements them. The specification is written in its own format, so each of its claims is unattested until crux exists. It tells what gets built first ([Build order](spec/tools.md#build-order)). Open questions and single observations are notes beside the rules that they question.
 

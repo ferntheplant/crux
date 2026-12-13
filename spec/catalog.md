@@ -24,14 +24,14 @@ The two claims have the slugs `catalog/sending.md#retry` and `catalog/sending.md
 
 ## Condition
 
-> **A claim is in the catalog only if its witnesses affirm it, each witness is sound, and together they cover it.**
+> **A claim in the catalog must hold in the repository. Sound witnesses must cover the full claim.**
 
 A claim can fail in three places. A witness can deny it. A witness can support nothing. The set of witnesses can be too small. Thus the condition has three parts: the [Verdict](readout.md#verdict), the [Standing](readout.md#standing), and the [Coverage](readout.md#coverage).
 
 - **A claim enters the catalog in the merge that makes it true.** It never enters earlier. There is no `pending` status. Intent is an amendment ([Amendments](practice.md#amendments)) or fog ([Fog](practice.md#fog)).
-- **The condition holds by induction.** The claim satisfies it when it enters. Each merge keeps it, because each merge audits what it changed ([Scope](checks.md#scope)). Thus a reviewer reads only the diff.
+- **Review by scope depends on the base.** A team can review what a change affects when it can rely on the base revision to satisfy the catalog. A [full review](readout.md#full-review) establishes that basis for an existing catalog.
 
-Belay enforces the condition. A red item stops the work before a human sees it ([Red stops](readout.md#red-stops)).
+The [ruling](readout.md#belay) applies this condition to the merge candidate. Core Crux reports form errors and calculates audit scope ([Checks](checks.md)).
 
 ## Catalog files
 

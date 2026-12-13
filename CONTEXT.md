@@ -16,7 +16,7 @@ The words of crux. Each technical word has one meaning. The specification and th
 
 **block** — A contiguous sequence of directive lines.
 
-**canvass** — To ask each witness for a verdict.
+**canvass** — To account for each witness in a review. The canvass shows its verdict or the triage result that marks it as unaffected.
 
 **catalog** — The set of all claims in the repository.
 
@@ -48,6 +48,8 @@ The words of crux. Each technical word has one meaning. The specification and th
 
 **link** — A CommonMark link with a relative path. It cites a file, a heading, or a claim.
 
+**merge candidate** — The exact repository contents that a proposed merge would put on the target branch.
+
 **prose** — Each part of a catalog file that is not in a claims block.
 
 **readout** — The result of a canvass and an audit: one block for each claim.
@@ -62,9 +64,11 @@ The words of crux. Each technical word has one meaning. The specification and th
 
 **subject** — The code that a witness examines. The witness observes it and does not take its contract from it.
 
-**triage** — The one pass in which the judge reads a diff and selects what to ask again.
+**triage** — The one pass in which the judge reads a diff and selects which inferential witnesses to ask.
 
-**verdict** — What a witness tells about the subject: **affirms**, **affirms (unaffected)**, **denies**, or **silent**.
+**unaffected** — The triage result for an inferential witness that the diff cannot affect. The canvass omits its verdict for this review.
+
+**verdict** — What a witness tells about the subject in the revision under review: **affirms**, **denies**, or **silent**.
 
 **witness** — A part of the repository that can show if the codebase satisfies a claim.
 

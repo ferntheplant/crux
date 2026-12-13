@@ -84,9 +84,7 @@ Types, tests, and lint rules are **computational**: a tool answers them. Prose i
 
 **A type is at the top because it has both properties.** It reaches each use, as a lint rule does. It can require a shape, as a test does. If a type system can encode a behaviour, _it compiles_ becomes a verdict about that behaviour.
 
-> **A witness that no tool adapter reports on is inferential.**
-
-Crux cannot identify a test or a request handler, and it does not need to. The source that answers sets the rung. Nothing declares it ([Adapters](readout.md#adapters)).
+The source responsible for the verdict sets the rung. A witness with no tool source is inferential. A missing tool result leaves a computational witness silent ([Adapters](readout.md#adapters)).
 
 **A type witness must bind its subject.** A `ReadOnlyDb` type proves nothing if the dashboard can still get `Db` directly. The project compiles, and the witness affirms, but it tells nothing. A type has no failing state before the build. Thus the builder breaks it: the builder adds the write that the type forbids, and makes sure that the build fails.
 
@@ -135,9 +133,11 @@ The block is on the rule, or on the configuration line that enables it. Delete t
 
 Nothing declares a subject, but the subject is real. The rule for a sound witness defines it ([Stated contract](#stated-contract)). The witness uses the subject, and it takes none of its contract from the subject.
 
-> **The verdict is about the subject. The standing and the coverage are about the instrument. Only a change to an instrument or to the text of a claim opens a standing or a coverage again.**
+> **The verdict is about the subject. The standing is about one instrument. Coverage is about the full set of instruments for a claim.**
 
-A change to the subject asks the verdict again, and does nothing more. This is the TDD position, and it is true for each rung. If the witness still affirms and the instrument did not change, the audit stays valid.
+Crux reports which changes require a new audit ([Scope](checks.md#scope)).
+
+A change to the subject can require a new verdict. The audit scope tracks changes to claim text and witnesses. The auditor also considers dependencies that can change what a witness observes ([Reading](readout.md#reading)).
 
 - **A witness in its subject follows the subject automatically.** The extent of an inline witness is the code that it examines. Thus an edit to that code is an edit to the instrument, and the auditor examines the standing again. The cost is an audit after each such edit.
 - **A standing belongs to a witness and a claim together.** A witness that attests three claims has three standings. To repair one bad pair, remove one slug from its `@attests`. Do not remove the witness.
@@ -147,7 +147,7 @@ A change to the subject asks the verdict again, and does nothing more. This is t
 
 > **A sound instrument states its contract. It does not derive its contract from its subject.**
 
-This rule makes the induction of the audit safe. If the contract of a witness is its own, a change to the subject cannot move it. Thus a subject change only asks the verdict again. If the contract comes from the subject, the subject can make the witness weaker, and each verdict stays green.
+A witness with its own contract can detect a change in the subject against a fixed expectation. If the subject supplies the expectation, a change can weaken the witness while its verdict stays green.
 
 ```ts
 // Derived: Db gets `insert`, and the witness becomes weaker.

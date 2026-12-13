@@ -57,7 +57,7 @@ Crux uses its own convention ([Settling the words](#settling-the-words)). This t
 
 > **Crux examines the repository. If a checkout cannot show that a claim is true, it is not a claim.**
 
-A judge can read only the diff ([Verdict](readout.md#verdict)), because the repository is the only thing that changes between merges. A claim about the live world stays green for all time. No diff touches it, but the world changes.
+Triage can find effects that follow from changes in the repository ([Verdict](readout.md#verdict)). Live conditions can change while the repository stays the same. A repository review can miss those changes.
 
 - **Declared infrastructure can be a claim. Live infrastructure cannot.** The limit moves with your tools. Adopt a framework that declares DNS records in the repository, and claims about those records become possible.
 - **Runtime state, human actions outside the repository, and drift are never claims.** They are monitoring.

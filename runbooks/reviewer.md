@@ -12,30 +12,26 @@ This runbook is procedure. It has no history and no rejected alternatives. Follo
 
 ## 1. Set the audit scope before you read
 
-> **Audit scope** = witnesses whose instrument changed in this diff **∪** witnesses that attest a claim whose text changed in this diff.
+Use the current tip of the target branch as the base. Use the [merge candidate](../spec/readout.md#merge-candidate-review) as the target. If you cannot rely on the base to satisfy the catalog, do a [full review](../spec/readout.md#full-review).
 
-The first term is the most important. It finds a builder that added a witness to a claim that is **not** in the amendment. That is where a builder sets its own measure of success ([Scope](../spec/checks.md#scope)).
+Use the [audit scope](../spec/checks.md#scope) to identify the witnesses that need a standing audit and the claims that need a coverage audit. Check for witnesses that the builder added or removed outside the amendment.
 
 Compare claim text by slug. A claim that moved to a different file did not change. A rename with the same claim text is not a change, and a witness whose only edit is the new slug stays out of scope ([Rename](../spec/checks.md#rename)).
 
 A change that is only in prose puts no witness in scope. It goes to the prose triage in step 2.
 
-A change to the subject does **not** put a witness in the audit scope. It asks the verdict again, and does nothing more ([Subject and instrument](../spec/witnesses.md#subject-and-instrument)).
+A change to the subject goes to the canvass. Crux calculates audit scope from changes to the witnesses and claims ([Subject and instrument](../spec/witnesses.md#subject-and-instrument)).
 
 ## 2. Do the triage of the inferential witnesses
 
-Do one pass. Read the diff and the _Valid when_ line of each inferential witness. Return the witnesses that the diff can affect, and answer them ([Verdict](../spec/readout.md#verdict)).
+For a review by scope, read the diff and the _Valid when_ line of each inferential witness. Ask each witness that the diff can affect. Mark a witness _unaffected_ only if you can rule out an effect. Answer the selected witnesses on the merge candidate ([Verdict](../spec/readout.md#verdict)).
 
-- Ask if HEAD still satisfies the claim, because the base did. Do not ask if the diff is acceptable alone.
-- When you are not sure, ask the witness. A false red costs minutes. A false green is the failure.
-- If the diff is too large for a correct triage, refuse it. Each inferential witness is then silent.
+- If the diff prevents a reliable triage, ask every inferential witness. Report each witness that gives no result as _silent_.
 - **Read each prose change in a catalog file.** Ask if it adds a promise, or changes what a claim means. If yes, return the work to the builder: the promise goes into a claims block, or out of the file ([Prose triage](../spec/readout.md#prose-triage)).
 
 ## 3. Work claim by claim, never witness by witness
 
-Collect all the witnesses of one claim. Set a standing for each witness in scope. Then read the full set together and set the coverage. The order of the witnesses is the wrong order, because it does not show coverage ([Coverage](../spec/readout.md#coverage)).
-
-Coverage needs **all** the witnesses of the claim, and this includes the witnesses that did not change. Read them. Do not set a standing on them.
+Collect all the witnesses of one claim. Set a standing for each witness that needs a standing audit for that claim. For each claim that needs a coverage audit, read its full set of witnesses together and set the coverage ([Coverage](../spec/readout.md#coverage)).
 
 ## 4. For each witness: does this instrument support this claim?
 
@@ -78,4 +74,6 @@ A repair changes the instrument, and a changed instrument is in scope again. A s
 
 Put it in the order of the claims: the claim text first, then the result. Do not sort by rung or by colour ([Readout](../spec/readout.md#readout)).
 
-A red item never goes to the operator. It is a stop, and the work goes back to the builder. The ruling gets only three types of open item: silent verdicts, standings that you proposed as sound, and coverage that you proposed as covered ([Belay](../spec/readout.md#belay)).
+Identify the base revision and the merge candidate in the readout. If either changes, review the new candidate before the ruling ([Void when stale](../spec/readout.md#void-when-stale)).
+
+A red item never goes to the operator. It is a stop, and the work goes back to the builder. Resolve [silent verdicts](../spec/readout.md#resolve-silence) for the current candidate. Ask the operator to confirm the proposed standings and coverage.

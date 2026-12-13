@@ -1,6 +1,6 @@
 # Checks
 
-What the core tool, crux, calculates from one checkout. It reads the catalog and the witnesses, it reports form errors, and it names the audit scope. It runs nothing, it stores nothing, and it depends on no other tool ([Tool set](tools.md#tool-set)).
+What the core tool, crux, calculates from repository contents. It reads the catalog and the witnesses, it reports form errors, and it names the audit scope. It runs nothing, it stores nothing, and it depends on no other tool ([Tool set](tools.md#tool-set)).
 
 ## Form errors
 
@@ -44,7 +44,7 @@ A machine finds each form error with no tool, no language, and no intelligence. 
 
 ## Index
 
-The index is what crux knows about one checkout. Crux calculates it again on each run.
+The index is what crux knows about one checkout. Crux calculates it again on each run. A witness entry establishes existence only. The witness gives a verdict when a tool or judge answers it ([Verdict](readout.md#verdict)).
 
 > [!CLAIMS]
 >
@@ -76,23 +76,31 @@ The machine form is for adapters and for cairn ([Cairn](tools.md#cairn)). A read
 
 ## Scope
 
-Given the machine index of the merge base and of HEAD, crux names the audit scope. It compares text by slug, never by position.
-
-> **Audit scope** = witnesses whose instrument changed **∪** witnesses that attest a claim whose text changed.
-
 > [!CLAIMS]
+>
+> ### Scope inputs
+>
+> Crux takes the tracked paths and file contents of a base revision and a target revision. The caller selects both revisions. Crux builds an index for each revision. It compares the file contents to find changes to witness extents and prose.
+>
+> ### Scope results
+>
+> Crux reports each witness and claim pair in the target that needs a standing audit. It also reports each claim in the target that needs a coverage audit.
 >
 > ### Claim change
 >
-> When the claim text of a claim changes, each witness of that claim is in scope.
+> When claim text changes, each witness of that claim needs a standing audit for that claim.
 >
 > ### Instrument change
 >
-> When the extent of a witness changes, that witness is in scope.
+> A new witness needs a standing audit for each claim that it attests. A change to the text of its extent also requires a standing audit for each claim that it attests.
+>
+> ### Coverage change
+>
+> A claim in the target needs a coverage audit if the claim is new or its claim text changes. It also needs a coverage audit if a witness is added, removed, or changed for that claim.
 >
 > ### Prose reopens nothing
 >
-> A change that is only in prose puts no witness in scope. Crux lists the headings whose prose changed, for the triage of the judge.
+> A change that is only in prose puts no witness or claim in scope. Crux lists the headings whose prose changed, for the triage of the judge.
 >
 > ### Rename
 >
@@ -100,9 +108,9 @@ Given the machine index of the merge base and of HEAD, crux names the audit scop
 >
 > ### Rename in a witness
 >
-> When the only change in the extent of a witness is an `@attests` slug, from an old slug to its new slug in a reported rename, that witness is not in scope.
+> Crux treats the old and new slugs as the same claim when it compares witness sets for a reported rename. An edit that only replaces the old slug with the new slug in a witness requires no standing audit or coverage audit.
 
-The first term of the scope is the most important. A builder that adds a test to a claim outside the amendment sets its own measure of success, and the instrument change puts that test in front of the auditor.
+A builder can add a test to a claim outside the amendment. The standing audit puts that test in front of the auditor. If the builder removes the only test for a boundary case, crux reports the claim for a coverage audit even if other tests still attest it.
 
 **Crux detects a rename whether or not a crux command did it.** The detection needs identical claim text, after the whitespace is normalised. Thus it can miss a rename, and it cannot invent one. A missed rename is a deletion and an addition, and each witness of the claim is in scope. That is over-attribution, which is permitted ([Over-attribution](readout.md#over-attribution)). A witness that nobody updated after a rename is orphaned, and the form check finds it.
 
@@ -110,16 +118,14 @@ The first term of the scope is the most important. A builder that adds a test to
 
 **A section heading edit renames nothing.** No section heading is part of a slug. It only makes the heading links to it dangling, and the form check finds them.
 
-**A rename and a text change in one diff are a deletion and an addition.** The scope compares the merge base with HEAD, so it sees only the sum of a pull request. Put a large rename in its own pull request.
-
-> [!NOTE] **Open: the diff base.** This blocks belay. The merge base is the clear answer, and it needs git.
+**A rename and a text change in one diff are a deletion and an addition.** The scope compares the two revisions, so it sees the net change. Put a large rename in its own pull request.
 
 ### Scope as a directive
 
 The long form had `@scope <globs>`, which named the subject of a witness. It is deleted.
 
-**A judgment replaces its one mechanical use.** Crux used `@scope` to keep an inferential verdict when the diff touched no glob. Now the judge does a triage of the diff ([Verdict](readout.md#verdict)). Thus the directive had no function. Its other users were the reading list of the auditor and the claims that a diff affects. An intelligence always read those, and the prose of the witness supplies them.
+**A judgment replaces its one mechanical use.** Crux used `@scope` to keep an inferential verdict when the diff touched no glob. The judge now uses triage to decide which inferential witnesses to ask ([Verdict](readout.md#verdict)). The witness prose gives the auditor a place to look.
 
 **A manual dependency list was the wrong instrument.** The code already tells what it depends on. A list beside the code becomes incorrect in the unsafe direction: a helper that nobody listed changes, and the verdict stays green.
 
-**The cost of the deletion.** A kept verdict was arithmetic. _Affirms (unaffected)_ is a judgment. A wrong judgment is quiet, but people examine a wrong verdict. Thus the readout shows each result of the triage ([Triage shown](readout.md#triage-shown)).
+**The cost of the deletion.** Triage can miss an effect of the change. The readout displays each _unaffected_ result so the reviewer and operator can see which witnesses the canvass left out ([Triage shown](readout.md#triage-shown)).
